@@ -19,6 +19,7 @@ import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
 import { site, photos, nav, pages, maps, phone, type Photo } from "./data";
 
+import { ResortImage } from "./ResortImage";
 import { Visit, directions } from "./Visit";
 function Logo() {
   return (
@@ -199,14 +200,14 @@ function Controls({
       >
         <ArrowRight />
       </button>
-      <span className="ml-3">0{index + 1}</span>
+      <span className="ml-3">{String(index + 1).padStart(2, "0")}</span>
       <div className="w-24 h-[2px] bg-white/30">
         <div
           className="bg-accent h-full transition-all"
           style={{ width: `${(100 * (index + 1)) / total}%` }}
         />
       </div>
-      <span className="text-white/65">0{total}</span>
+      <span className="text-white/65">{String(total).padStart(2, "0")}</span>
     </div>
   );
 }
@@ -233,15 +234,15 @@ function Hero() {
   const [pic, line, accent, subtitle, cta] = slides[i];
   return (
     <section className="hero relative isolate overflow-hidden">
-      <motion.img
+      <motion.div
         key={pic}
         initial={{ opacity: 0.6 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
         className={"back " + pic}
-        src={pic + ".webp"}
-        alt={photos[pic]}
-      />
+      >
+        <ResortImage photo={pic} fetchPriority="high" />
+      </motion.div>
       <div className="wrap h-full flex flex-col">
         <div className="my-auto pt-6">
           <div className="eyebrow">Las Vegas, Nevada</div>
@@ -296,7 +297,13 @@ function Cards({ current }: { current?: string }) {
         .filter((p) => p.id !== current)
         .map((p) => (
           <a href={"#" + p.id} key={p.id} className="tile group">
-            <img src={p.id + ".webp"} alt="" />
+            <ResortImage
+              photo={p.id}
+              alt=""
+              sizes={
+                p.id === "tower" ? undefined : "(min-width:1024px) 42vw, 80vw"
+              }
+            />
             <h3>
               {p.title}
               <ArrowUpRight />
@@ -308,24 +315,79 @@ function Cards({ current }: { current?: string }) {
 }
 const groups: Record<string, Photo[]> = {
   All: Object.keys(photos) as Photo[],
-  Resort: ["exterior", "casino", "tower", "visit"],
-  Rooms: ["stay", "king"],
+  Resort: ["exterior", "casino", "pool", "visit"],
+  Tower: ["tower", "deck"],
+  Rooms: ["stay", "queen"],
   Dining: ["dining", "steak"],
 };
-function Gallery() {
-  const [group, filter] = useState("All");
-  const list = groups[group];
+function PhotoViewer({
+  list,
+  index: i,
+  change: set,
+  close,
+}: {
+  list: Photo[];
+  index: number;
+  change: (n: number) => void;
+  close: () => void;
+}) {
   const touch = useRef<number | null>(null);
-  const [i, set] = useState<number | null>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const current = rail.current?.querySelector("button[aria-pressed=true]");
+    current?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+      behavior: "instant",
+    });
+  }, [i]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (i === null) return;
       if (e.key === "ArrowLeft") set((i + list.length - 1) % list.length);
       if (e.key === "ArrowRight") set((i + 1) % list.length);
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [i, list.length]);
+  }, [i, list.length, set]);
+  return (
+    <Modal label="Photo viewer" close={close}>
+      <ResortImage
+        className="viewer touch-pan-y"
+        onTouchStart={(e) =>
+          (touch.current = e.touches.length === 1 ? e.touches[0].clientX : null)
+        }
+        onTouchEnd={(e) => {
+          if (touch.current === null) return;
+          const dx = e.changedTouches[0].clientX - touch.current;
+          touch.current = null;
+          if (Math.abs(dx) > 48)
+            set((i + (dx < 0 ? 1 : -1) + list.length) % list.length);
+        }}
+        photo={list[i]}
+      />
+      <div className="flex flex-wrap justify-between items-center gap-4 p-5">
+        <strong aria-live="polite">{photos[list[i]]}</strong>
+        <Controls index={i} total={list.length} change={set} />
+      </div>
+      <div className="rail" ref={rail}>
+        {list.map((p, n) => (
+          <button
+            key={p}
+            aria-label={photos[p]}
+            aria-pressed={n === i}
+            onClick={() => set(n)}
+          >
+            <ResortImage photo={p} sizes="88px" alt="" />
+          </button>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+function Gallery() {
+  const [group, filter] = useState("All");
+  const list = groups[group];
+  const [i, set] = useState<number | null>(null);
   return (
     <section className="wrap py-16">
       <div className="eyebrow">The STRAT</div>
@@ -341,10 +403,16 @@ function Gallery() {
           </button>
         ))}
       </div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="album" data-group={group}>
         {list.map((p, n) => (
           <button key={p} className="tile" onClick={() => set(n)}>
-            <img src={p + ".webp"} alt="" />
+            <ResortImage
+              photo={p}
+              alt=""
+              sizes={
+                p === "tower" ? undefined : "(min-width: 750px) 48vw, 95vw"
+              }
+            />
             <strong>
               {photos[p]}
               <Images />
@@ -361,32 +429,22 @@ function Gallery() {
         More on Google Maps <ArrowUpRight />
       </a>
       {i !== null && (
-        <Modal label="Photo viewer" close={() => set(null)}>
-          <img
-            className="max-h-[70vh] w-full object-contain touch-pan-y"
-            onTouchStart={(e) =>
-              (touch.current =
-                e.touches.length === 1 ? e.touches[0].clientX : null)
-            }
-            onTouchEnd={(e) => {
-              if (touch.current === null) return;
-              const dx = e.changedTouches[0].clientX - touch.current;
-              touch.current = null;
-              if (Math.abs(dx) > 48)
-                set((i + (dx < 0 ? 1 : -1) + list.length) % list.length);
-            }}
-            src={list[i] + ".webp"}
-            alt={photos[list[i]]}
-          />
-          <div className="flex flex-wrap justify-between items-center gap-4 p-5">
-            <strong>{photos[list[i]]}</strong>
-            <Controls index={i} total={list.length} change={set} />
-          </div>
-        </Modal>
+        <PhotoViewer
+          list={list}
+          index={i}
+          change={set}
+          close={() => set(null)}
+        />
       )}
     </section>
   );
 }
+const collections: Record<(typeof pages)[number]["id"], Photo[]> = {
+  stay: ["stay", "queen", "pool"],
+  casino: ["casino", "visit", "exterior"],
+  tower: ["tower", "deck", "exterior"],
+  dining: ["dining", "steak"],
+};
 function Detail({
   item,
   book,
@@ -394,6 +452,8 @@ function Detail({
   item: (typeof pages)[number];
   book: () => void;
 }) {
+  const [photo, setPhoto] = useState<number | null>(null);
+  const collection = collections[item.id];
   return (
     <>
       <section className="wrap split detail">
@@ -422,21 +482,27 @@ function Detail({
             </button>
           )}
         </div>
-        <a
-          className="featurePhoto"
-          href="#gallery"
-          aria-label="Explore the photo gallery"
-        >
-          <img src={item.id + ".webp"} alt={photos[item.id]} />
+        <button className="featurePhoto" onClick={() => setPhoto(0)}>
+          <ResortImage photo={item.id} />
           <span>
-            <Images size={18} /> View gallery
+            <Images size={18} /> View {collection.length} photos
           </span>
-        </a>
+        </button>
+        {photo !== null && (
+          <PhotoViewer
+            list={collection}
+            index={photo}
+            change={setPhoto}
+            close={() => setPhoto(null)}
+          />
+        )}
       </section>
       <section className="wrap grid md:grid-cols-3 gap-10 pb-20">
         {item.details.map(([title, copy], index) => (
           <div className="border-t border-white/25 pt-6" key={title}>
-            <span className="chapter">0{index + 1}</span>
+            <span className="chapter">
+              {String(index + 1).padStart(2, "0")}
+            </span>
             <h3 className="mb-4">{title}</h3>
             <p>{copy}</p>
             {index === 2 &&
@@ -580,7 +646,11 @@ function App() {
                 </a>
               </div>
               <a href="#dining" className="featurePhoto">
-                <img loading="lazy" src="steak.webp" alt={photos.steak} />
+                <ResortImage
+                  loading="lazy"
+                  photo="steak"
+                  sizes="(min-width:1024px) 45vw, 95vw"
+                />
                 <span>
                   Top of the World <ArrowUpRight size={18} />
                 </span>

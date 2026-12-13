@@ -9,8 +9,11 @@ import {
   Navigation,
   Phone,
   MapPin,
+  QrCode,
 } from "lucide-react";
-import { maps, phone, photos, hotelName } from "./data";
+import { QRCodeSVG } from "qrcode.react";
+import { ResortImage } from "./ResortImage";
+import { maps, phone, hotelName } from "./data";
 
 const address = "2000 Las Vegas Blvd S, Las Vegas, NV 89104";
 const modes = [
@@ -63,11 +66,7 @@ export function Visit({ standalone = false }: { standalone?: boolean }) {
   return (
     <section className="wrap visit">
       <div className="arrival">
-        <img
-          src="visit.webp"
-          alt={photos.visit}
-          loading={standalone ? "eager" : "lazy"}
-        />
+        <ResortImage photo="visit" loading={standalone ? "eager" : "lazy"} />
         <VegasTime />
         <div className="arrivalText">
           <div className="eyebrow">North Strip</div>
@@ -142,6 +141,25 @@ export function Visit({ standalone = false }: { standalone?: boolean }) {
           </a>
           .
         </p>
+        <details className="scan">
+          <summary>
+            <QrCode size={19} />
+            Scan directions on your phone
+          </summary>
+          <div className="scanBody">
+            <QRCodeSVG
+              title="Google Maps directions"
+              level="M"
+              value={directions(mode)}
+              marginSize={4}
+              size={224}
+            />
+            <p>
+              Scan with your camera to open {mode} directions to The STRAT in
+              Google Maps.
+            </p>
+          </div>
+        </details>
         <a className="info call" href={phone}>
           <Phone /> (800) 998-6937
         </a>

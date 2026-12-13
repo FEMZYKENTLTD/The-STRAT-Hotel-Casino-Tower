@@ -8,9 +8,11 @@ export const photos = {
   casino: "Casino floor",
   tower: "Observation tower",
   dining: "Dining above Las Vegas",
-  king: "Elevate King interior",
+  queen: "Elevate Queen",
   steak: "Top of the World",
   visit: "Inside The STRAT",
+  pool: "Rooftop pool",
+  deck: "Observation deck",
 };
 export type Photo = keyof typeof photos;
 export const pages = [
@@ -23,7 +25,7 @@ export const pages = [
     details: [
       [
         "Elevate King",
-        "Take a look inside a king room in the gallery. For a shared stay, look for two queen beds when you compare rooms.",
+        "Compare the Elevate King and Elevate Queen photos. Check the booking site for available bed types on your dates.",
       ],
       [
         "At the hotel",

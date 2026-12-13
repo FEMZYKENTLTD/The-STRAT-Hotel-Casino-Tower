@@ -24,6 +24,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint && npm run build
+      - name: Test guest journeys before publishing
+        run: |
+          npx playwright install --with-deps chromium
+          node_modules/.bin/vite preview --strictPort &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --fail --retry 8 --retry-connrefused --retry-delay 1 http://localhost:4173/ -o /dev/null
+          npm run qa
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

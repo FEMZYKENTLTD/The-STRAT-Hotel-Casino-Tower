@@ -18,7 +18,7 @@ React + TypeScript on Vite with Tailwind CSS, Motion, Lucide, DM Sans and Anton.
 
 Associated information and imagery come from the [official site linked by Maps](https://thestrat.com/?utm_source=gmb&utm_medium=yext), including casino size, slots, table games, rooftop pool, SkyJump and links to dining and hotel reservations. Hotel search uses the linked reservation provider’s GET parameters for one room and adults only. The provider controls rates, inventory, policies and final inputs; confirm details there. No user data is stored by this app.
 
-Photo references (WebP copies): [exterior](https://thestrat.com/galleries), [stay and king](https://thestrat.com/rooms/standard/elevate-king), [casino](https://thestrat.com/casino/gaming/table-games), [tower](https://tickets.thestrat.com/event/strat-tower-observation-deck-experience-11-12-2026-1000/tower-only/seg?e=2P0), [dining, steak and visit](https://thestrat.com/). Rights remain with their respective owners. Obtain written permission for brand and photo use or replace the assets with licensed equivalents before client launch. Recheck facts, reservation handoff and third-party links before publishing.
+Photo references (WebP copies): [exterior](https://thestrat.com/galleries), [king](https://thestrat.com/rooms/standard/elevate-king), [queen](https://thestrat.com/rooms/standard/elevate-queen), [pool](https://thestrat.com/bars/swim-social), [observation deck](https://thestrat.com/tripbuilder/default/add), [casino](https://thestrat.com/casino/gaming/table-games), [tower](https://tickets.thestrat.com/event/strat-tower-observation-deck-experience-11-12-2026-1000/tower-only/seg?e=2P0), [dining, steak and visit](https://thestrat.com/). Rights remain with their respective owners. Obtain written permission for brand and photo use or replace the assets with licensed equivalents before client launch. Recheck facts, reservation handoff and third-party links before publishing.
 
 ## Deployment
 
@@ -30,3 +30,9 @@ Photo references (WebP copies): [exterior](https://thestrat.com/galleries), [sta
 The homepage and footer open driving directions. Plan Your Visit (`#visit`) also supports walking and transit, Apple Maps, an address copy fallback, and a clock in Las Vegas time. No location permission is needed on this site: Maps chooses or requests the origin. Google Maps returned the named property for the driving URL during verification. Routes and app launches depend on the device, location and provider. Gallery categories support keyboard navigation and horizontal swipes in the photo viewer.
 
 `npm run qa` intercepts external navigation in the browser test, checks Google and Apple destination/mode parameters and the booking query, and tests copying the address and invalid booking dates. It does not test native apps, route coverage or payment. Run under a secure origin or localhost for clipboard support.
+
+### Media pipeline and release checks
+
+The full WebPs live in `public/`. `npm run dev` and `npm run build` generate smaller WebPs and JPEG backups locally via Sharp (`scripts/photos.mjs`). Publish the entire build, including `dist/optimized/`. `src/ResortImage.tsx` selects responsive sources and handles failures. When replacing a photo, update the full pixel width in that file and the label in `src/data.ts`. Keep the named property and direction URL in the static HTML fallback in sync with `src/Visit.tsx`.
+
+The Pages workflow runs the browser checks against the production build before publishing. They cover the project subdirectory, gallery and detail viewers, simulated WebP/JPEG and script failures, and QR decoding from screenshots for each travel mode. QR codes are generated locally without collecting origins or using an external service.
