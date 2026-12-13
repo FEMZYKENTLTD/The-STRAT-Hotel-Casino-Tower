@@ -24,3 +24,9 @@ Photo references (WebP copies): [exterior](https://thestrat.com/galleries), [sta
 
 - GitHub Pages: choose Settings → Pages → Source → GitHub Actions. After review, merge the proposal into main to trigger `.github/workflows/pages.yml`, or manually dispatch the workflow once available on the default branch. The Pages environment must permit the selected branch. The Actions run reports the actual deployment URL.
 - Netlify alternative: select the project branch in an authorized account. `netlify.toml` runs `npm run build` and publishes `dist/`. Alternatively upload the contents of `dist/` to an existing static host. Do not publish source files as the website.
+
+### Directions and guest interactions
+
+The homepage and footer open driving directions. Plan Your Visit (`#visit`) also supports walking and transit, Apple Maps, an address copy fallback, and a clock in Las Vegas time. No location permission is needed on this site: Maps chooses or requests the origin. Google Maps returned the named property for the driving URL during verification. Routes and app launches depend on the device, location and provider. Gallery categories support keyboard navigation and horizontal swipes in the photo viewer.
+
+`npm run qa` intercepts external navigation in the browser test, checks Google and Apple destination/mode parameters and the booking query, and tests copying the address and invalid booking dates. It does not test native apps, route coverage or payment. Run under a secure origin or localhost for clipboard support.

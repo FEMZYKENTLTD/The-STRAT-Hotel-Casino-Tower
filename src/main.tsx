@@ -8,26 +8,18 @@ import {
   Images,
   Menu,
   X,
-  MapPin,
+  Navigation,
   Phone,
-  Clock,
+  Moon,
   CalendarDays,
 } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
 import "@fontsource/anton/latin.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
-import {
-  site,
-  photos,
-  nav,
-  pages,
-  maps,
-  phone,
-  directions,
-  type Photo,
-} from "./data";
+import { site, photos, nav, pages, maps, phone, type Photo } from "./data";
 
+import { Visit, directions } from "./Visit";
 function Logo() {
   return (
     <a className="logo" href="#home" aria-label="The STRAT home">
@@ -65,7 +57,12 @@ function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    const previous = document.activeElement;
     ref.current?.showModal();
+    return () => {
+      if (previous instanceof HTMLElement)
+        previous.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog
@@ -90,7 +87,9 @@ function Modal({
   );
 }
 const nextDay = (date: string) =>
-  new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
+  date >= "9999-12-30" || date.length > 10
+    ? "9999-12-31"
+    : new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
 function Booking({ close }: { close: () => void }) {
   const today = new Date().toLocaleDateString("sv-SE", {
     timeZone: "America/Los_Angeles",
@@ -98,6 +97,7 @@ function Booking({ close }: { close: () => void }) {
   const [start, setStart] = useState(today),
     [end, setEnd] = useState(nextDay(today));
   const minEnd = nextDay(start || today);
+  const nights = (Date.parse(end) - Date.parse(start)) / 86400000;
   return (
     <Modal label="Book a room" close={close}>
       <form
@@ -120,6 +120,7 @@ function Booking({ close }: { close: () => void }) {
               type="date"
               name="CheckinDate"
               min={today}
+              max="9999-12-30"
               value={start}
               onChange={(e) => {
                 const d = e.target.value;
@@ -134,6 +135,7 @@ function Booking({ close }: { close: () => void }) {
               required
               type="date"
               min={minEnd}
+              max="9999-12-31"
               value={end}
               onChange={(e) => setEnd(e.target.value)}
             />
@@ -148,7 +150,7 @@ function Booking({ close }: { close: () => void }) {
           </select>
         </label>
         {Object.entries({
-          LOS: (Date.parse(end) - Date.parse(start)) / 86400000 || 1,
+          LOS: nights > 0 ? nights : 1,
           Rooms: 1,
           Children_1: 0,
           locale: "en",
@@ -158,6 +160,12 @@ function Booking({ close }: { close: () => void }) {
         }).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
+        <output className="info text-sm" aria-live="polite">
+          <Moon />
+          {nights > 0
+            ? `${nights} night${nights === 1 ? "" : "s"} · Check-in 3 PM · Check-out 11 AM`
+            : "Choose a check-out date after arrival."}
+        </output>
         <button className="btn">
           Check availability <ArrowUpRight />
         </button>
@@ -256,65 +264,58 @@ function Hero() {
             </a>
           </div>
         </div>
-        <Controls index={i} total={slides.length} change={set} />
+        <div className="flex justify-between items-center">
+          <Controls index={i} total={slides.length} change={set} />
+          <a
+            className="heroRoute"
+            href={directions()}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Get directions to The STRAT"
+          >
+            <Navigation size={18} />
+            <span>Get directions</span>
+          </a>
+        </div>
       </div>
     </section>
   );
 }
-function Cards() {
+function Cards({ current }: { current?: string }) {
   return (
     <section
       id="explore"
       aria-label="Explore the resort"
-      className="grid grid-cols-2 lg:grid-cols-4 gap-[2px]"
+      className={
+        current
+          ? "related grid sm:grid-cols-3 gap-[2px]"
+          : "grid grid-cols-2 lg:grid-cols-4 gap-[2px]"
+      }
     >
-      {pages.map((p) => (
-        <a href={"#" + p.id} key={p.id} className="tile group">
-          <img src={p.id + ".webp"} alt="" />
-          <h3>
-            {p.title}
-            <ArrowUpRight />
-          </h3>
-        </a>
-      ))}
+      {pages
+        .filter((p) => p.id !== current)
+        .map((p) => (
+          <a href={"#" + p.id} key={p.id} className="tile group">
+            <img src={p.id + ".webp"} alt="" />
+            <h3>
+              {p.title}
+              <ArrowUpRight />
+            </h3>
+          </a>
+        ))}
     </section>
   );
 }
-function Visit({ standalone = false }: { standalone?: boolean }) {
-  const Title = standalone ? "h1" : "h2";
-  return (
-    <section className="wrap split">
-      <img src="visit.webp" alt={photos.visit} />
-      <div>
-        <div className="eyebrow">Las Vegas, Nevada</div>
-        <Title>Plan your visit</Title>
-        <p>
-          Find The STRAT at the north end of the Strip, two miles from the
-          Fremont Street Experience. Paid parking is available.
-        </p>
-        <div className="grid gap-5 my-8">
-          <a className="info" href={maps}>
-            <MapPin />
-            2000 Las Vegas Blvd S, Las Vegas, NV 89104
-          </a>
-          <a className="info" href={phone}>
-            <Phone />
-            (800) 998-6937
-          </a>
-          <div className="info">
-            <Clock />
-            Check-in 3:00 PM · Check-out 11:00 AM
-          </div>
-        </div>
-        <a className="btn" href={directions}>
-          Get directions <ArrowUpRight />
-        </a>
-      </div>
-    </section>
-  );
-}
+const groups: Record<string, Photo[]> = {
+  All: Object.keys(photos) as Photo[],
+  Resort: ["exterior", "casino", "tower", "visit"],
+  Rooms: ["stay", "king"],
+  Dining: ["dining", "steak"],
+};
 function Gallery() {
-  const list = Object.keys(photos) as Photo[];
+  const [group, filter] = useState("All");
+  const list = groups[group];
+  const touch = useRef<number | null>(null);
   const [i, set] = useState<number | null>(null);
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -329,6 +330,17 @@ function Gallery() {
     <section className="wrap py-16">
       <div className="eyebrow">The STRAT</div>
       <h1>Gallery</h1>
+      <div className="filters" role="group" aria-label="Filter photos">
+        {Object.keys(groups).map((name) => (
+          <button
+            key={name}
+            aria-pressed={group === name}
+            onClick={() => filter(name)}
+          >
+            {name} <small>{groups[name].length}</small>
+          </button>
+        ))}
+      </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {list.map((p, n) => (
           <button key={p} className="tile" onClick={() => set(n)}>
@@ -340,13 +352,29 @@ function Gallery() {
           </button>
         ))}
       </div>
-      <a className="btn mt-10" href={maps}>
+      <a
+        className="btn mt-10"
+        target="_blank"
+        rel="noopener noreferrer"
+        href={maps}
+      >
         More on Google Maps <ArrowUpRight />
       </a>
       {i !== null && (
         <Modal label="Photo viewer" close={() => set(null)}>
           <img
-            className="max-h-[70vh] w-full object-contain"
+            className="max-h-[70vh] w-full object-contain touch-pan-y"
+            onTouchStart={(e) =>
+              (touch.current =
+                e.touches.length === 1 ? e.touches[0].clientX : null)
+            }
+            onTouchEnd={(e) => {
+              if (touch.current === null) return;
+              const dx = e.changedTouches[0].clientX - touch.current;
+              touch.current = null;
+              if (Math.abs(dx) > 48)
+                set((i + (dx < 0 ? 1 : -1) + list.length) % list.length);
+            }}
             src={list[i] + ".webp"}
             alt={photos[list[i]]}
           />
@@ -368,13 +396,22 @@ function Detail({
 }) {
   return (
     <>
-      <section className="wrap split">
+      <section className="wrap split detail">
         <div>
+          <a href="#home" className="info mb-10 text-sm">
+            <ArrowLeft />
+            Back to resort
+          </a>
           <div className="eyebrow">The STRAT Las Vegas</div>
           <h1>{item.title}</h1>
           <p>{item.intro}</p>
           {"link" in item ? (
-            <a className="btn mt-8" href={site + item.link}>
+            <a
+              className="btn mt-8"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={site + item.link}
+            >
               {item.action}
               <ArrowUpRight />
             </a>
@@ -385,17 +422,42 @@ function Detail({
             </button>
           )}
         </div>
-        <img src={item.id + ".webp"} alt={photos[item.id]} />
+        <a
+          className="featurePhoto"
+          href="#gallery"
+          aria-label="Explore the photo gallery"
+        >
+          <img src={item.id + ".webp"} alt={photos[item.id]} />
+          <span>
+            <Images size={18} /> View gallery
+          </span>
+        </a>
       </section>
       <section className="wrap grid md:grid-cols-3 gap-10 pb-20">
-        {item.details.map(([title, copy]) => (
+        {item.details.map(([title, copy], index) => (
           <div className="border-t border-white/25 pt-6" key={title}>
+            <span className="chapter">0{index + 1}</span>
             <h3 className="mb-4">{title}</h3>
             <p>{copy}</p>
+            {index === 2 &&
+              (item.id === "tower" ? (
+                <a className="info more" href="#dining">
+                  Explore dining <ArrowRight />
+                </a>
+              ) : item.id === "stay" ? (
+                <a className="info more" href="#visit">
+                  Plan your visit <Navigation />
+                </a>
+              ) : (
+                <a className="info more" href={phone}>
+                  Call the hotel <Phone />
+                </a>
+              ))}
           </div>
         ))}
       </section>
-      <Cards />
+      <div className="wrap eyebrow mb-7">More at The STRAT</div>
+      <Cards current={item.id} />
     </>
   );
 }
@@ -409,15 +471,38 @@ function App() {
       setPage(id);
       toggle(false);
       book(false);
-      if (id === "explore") document.getElementById(id)?.scrollIntoView();
+      if (id === "explore")
+        requestAnimationFrame(() =>
+          document.getElementById(id)?.scrollIntoView(),
+        );
       else window.scrollTo({ top: 0, behavior: "instant" });
     }
     window.addEventListener("hashchange", move);
     move();
     return () => window.removeEventListener("hashchange", move);
   }, []);
+  useEffect(() => {
+    if (!menu) return;
+    document
+      .querySelector<HTMLElement>("nav.open a")
+      ?.focus({ preventScroll: true });
+    const dismiss = (e: Event) => {
+      if (e.target instanceof Element && !e.target.closest("header"))
+        toggle(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [menu]);
   const item = pages.find((p) => p.id === page);
   useEffect(() => {
+    if (page && page !== "explore")
+      document
+        .querySelector<HTMLElement>("main")
+        ?.focus({ preventScroll: true });
     document.title =
       (nav.find((n) => n.id === page)?.nav ?? "Las Vegas") +
       " | The STRAT Hotel, Casino & Tower — Proposal";
@@ -427,7 +512,12 @@ function App() {
       <header
         id="home"
         onKeyDown={(e) => {
-          if (e.key === "Escape") toggle(false);
+          if (e.key === "Escape" && menu) {
+            toggle(false);
+            document
+              .querySelector<HTMLElement>('[aria-controls="navigation"]')
+              ?.focus();
+          }
         }}
       >
         <div
@@ -437,7 +527,11 @@ function App() {
           }}
         >
           <Logo />
-          <nav className={menu ? "open" : ""} onClick={() => toggle(false)}>
+          <nav
+            id="navigation"
+            className={menu ? "open" : ""}
+            onClick={() => toggle(false)}
+          >
             <Nav page={page} />
           </nav>
           <button
@@ -451,6 +545,7 @@ function App() {
           </button>
           <button
             className="lg:hidden ml-4"
+            aria-controls="navigation"
             aria-expanded={menu}
             aria-label="Menu"
             onClick={() => toggle(!menu)}
@@ -459,9 +554,9 @@ function App() {
           </button>
         </div>
       </header>
-      <main>
+      <main tabIndex={-1}>
         {item ? (
-          <Detail item={item} book={() => book(true)} />
+          <Detail key={item.id} item={item} book={() => book(true)} />
         ) : page === "gallery" ? (
           <Gallery />
         ) : page === "visit" ? (
@@ -484,7 +579,12 @@ function App() {
                   Explore the tower <ArrowRight />
                 </a>
               </div>
-              <img src="steak.webp" alt={photos.steak} />
+              <a href="#dining" className="featurePhoto">
+                <img loading="lazy" src="steak.webp" alt={photos.steak} />
+                <span>
+                  Top of the World <ArrowUpRight size={18} />
+                </span>
+              </a>
             </section>
             <Visit />
           </>
@@ -497,8 +597,27 @@ function App() {
             <div className="flex flex-wrap gap-5">
               <Nav page={page} />
             </div>
-            <a href={site} className="info">
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href={site}
+              className="info"
+            >
               Official website <ArrowUpRight />
+            </a>
+          </div>
+          <div className="footerContacts flex flex-wrap gap-6">
+            <a
+              className="info"
+              href={directions()}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Navigation /> Get directions
+            </a>
+            <a className="info" href={phone}>
+              <Phone />
+              (800) 998-6937
             </a>
           </div>
           <p className="mt-10 text-sm">

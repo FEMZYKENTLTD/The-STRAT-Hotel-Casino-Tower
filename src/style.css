@@ -498,3 +498,394 @@ select {
     font-size: 36px;
   }
 }
+main:focus {
+  outline: none;
+}
+:is(button, a, input, select):focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+.tile:focus-visible {
+  outline-offset: -5px;
+}
+.btn:active,
+.circle:active {
+  transform: scale(0.97);
+}
+.heroRoute,
+.featurePhoto span,
+.vegas-time {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 17px;
+  border-radius: 30px;
+  border: 1px solid #ffffff50;
+  background: #020919a6;
+  backdrop-filter: blur(14px);
+  font-size: 14px;
+  font-weight: 650;
+}
+.heroRoute {
+  margin: 14px 0 3vw;
+}
+.heroRoute svg,
+.featurePhoto svg {
+  color: var(--color-accent);
+}
+.heroRoute:hover,
+.featurePhoto:hover span {
+  background: #070d19;
+  border-color: var(--color-accent);
+}
+.featurePhoto {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.featurePhoto span {
+  position: absolute;
+  bottom: 22px;
+  left: 22px;
+  transition: 0.3s;
+}
+.featurePhoto img {
+  transition: transform 0.7s;
+}
+.featurePhoto:hover img {
+  transform: scale(1.04);
+}
+.detail {
+  gap: 5vw;
+  grid-template-columns: 0.9fr 1.1fr;
+}
+.detail img {
+  height: clamp(430px, 38vw, 610px);
+}
+.chapter {
+  display: block;
+  font-weight: 700;
+  color: var(--color-accent);
+  letter-spacing: 0.15em;
+  font-size: 13px;
+  margin: 0 0 20px;
+}
+.more {
+  margin-top: 20px;
+  font-weight: 650;
+}
+.related .tile {
+  aspect-ratio: 1.65;
+}
+.filters {
+  display: flex;
+  gap: clamp(12px, 3vw, 44px);
+  border-bottom: 1px solid #ffffff35;
+  margin-bottom: 28px;
+}
+.filters button {
+  padding: 12px 0;
+  font-weight: 600;
+  color: #bdc6d5;
+  border-bottom: 2px solid transparent;
+}
+.filters small {
+  vertical-align: super;
+  font-size: 10px;
+}
+.filters button:is([aria-pressed="true"], :hover) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.visit {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  margin: clamp(35px, 5vw, 100px) auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0c1526 50%, #101e34);
+  border: 1px solid #ffffff24;
+}
+.arrival {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: start;
+  gap: 120px;
+  padding: clamp(26px, 3vw, 55px);
+}
+.arrival img,
+.arrival:after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% center;
+}
+.arrival:after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(0deg, #030918 0%, #020816dc 38%, transparent 92%);
+}
+.arrivalText :is(h1, h2) {
+  font-size: clamp(45px, 4.8vw, 84px);
+}
+.arrivalText p {
+  max-width: 42ch;
+  color: #e5ecf7;
+  font-size: 16px;
+}
+.vegas-time {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.vegas-time:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--color-accent);
+}
+dl {
+  display: flex;
+  gap: 15%;
+  margin-top: 32px;
+  border-top: 1px solid #ffffff45;
+  padding-top: 22px;
+}
+dt {
+  font-size: 13px;
+  color: #b8c5d7;
+}
+dd {
+  font-weight: 700;
+  font-size: 22px;
+}
+.routing {
+  align-self: center;
+  padding: clamp(28px, 4vw, 80px);
+}
+.routing h3 {
+  margin: 25px 0 15px;
+  font-size: 40px;
+}
+.copy {
+  font-size: 14px;
+  color: var(--color-accent);
+  margin-top: 6px;
+  padding: 10px 0;
+}
+.copy:hover {
+  color: white;
+}
+.copy svg {
+  height: 16px;
+}
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #070d19;
+  border-radius: 6px;
+  padding: 4px;
+  margin: 25px 0 15px;
+}
+.modes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 0;
+  color: #bdc6d5;
+  border-radius: 4px;
+}
+.modes button:hover {
+  color: white;
+}
+.modes button[aria-pressed="true"] {
+  background: #183044;
+  color: var(--color-accent);
+}
+.mapNote {
+  font-size: 14px;
+  text-align: center;
+  margin: 16px 0 26px;
+}
+.mapNote a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: white;
+}
+.call {
+  border-top: 1px solid #ffffff33;
+  padding-top: 25px;
+  font-weight: 650;
+}
+.footerContacts {
+  border-top: 1px solid #ffffff30;
+  margin-top: 36px;
+  padding-top: 26px;
+}
+@media (max-width: 1023px) {
+  .detail,
+  .visit {
+    grid-template-columns: 1fr;
+  }
+  .detail img {
+    height: 350px;
+  }
+  .heroRoute {
+    margin-bottom: 34px;
+  }
+  .arrival {
+    gap: 100px;
+  }
+  .routing {
+    padding: 32px;
+  }
+  .detail {
+    gap: 36px;
+  }
+  nav.open {
+    max-height: calc(100dvh - 74px);
+    overflow: auto;
+  }
+}
+@media (max-width: 700px) {
+  .heroRoute {
+    padding: 10px;
+  }
+  .heroRoute span {
+    display: none;
+  }
+  .arrival {
+    padding: 24px;
+  }
+  .routing {
+    padding: 24px 18px;
+  }
+  .modes button {
+    flex-direction: column;
+    font-size: 13px;
+  }
+  .filters button {
+    font-size: 14px;
+  }
+  .detail img {
+    height: 265px;
+  }
+  .related .tile {
+    aspect-ratio: 2.35;
+  }
+  .detail .btn {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .arrivalText :is(h1, h2) {
+    font-size: clamp(38px, 10vw, 56px);
+  }
+  dd {
+    font-size: 18px;
+  }
+  .routing .info {
+    font-size: 14px;
+  }
+  .routing .btn {
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .filters small {
+    display: none;
+  }
+  .hero .controls > div {
+    width: clamp(50px, 20vw, 96px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes enter {
+    from {
+      opacity: 0.2;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .detail,
+  .visit,
+  dialog[open],
+  nav.open {
+    animation: enter 0.35s ease-out;
+  }
+}
+@media (max-width: 700px) {
+  .visit {
+    margin: 20px auto 40px;
+  }
+  .arrival {
+    padding: 20px;
+    gap: 48px;
+  }
+  .arrivalText :is(h1, h2) {
+    margin: 15px 0;
+  }
+  .arrivalText p {
+    font-size: 14px;
+  }
+  .arrivalText dl {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  .routing h3 {
+    font-size: 32px;
+    margin: 14px 0;
+  }
+  .modes {
+    margin: 10px 0 12px;
+  }
+  .modes button {
+    padding: 8px 0;
+  }
+  .hero .controls {
+    gap: 8px;
+  }
+  .hero .controls span.ml-3 {
+    margin-left: 3px;
+  }
+  .hero .controls > div {
+    width: 10vw;
+  }
+  .heroRoute {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .heroRoute span {
+    display: inline;
+  }
+  .heroRoute svg {
+    width: 15px;
+  }
+  .hero .controls .circle {
+    height: 42px;
+    width: 42px;
+  }
+  header [aria-controls] {
+    padding: 10px;
+    margin-right: -10px;
+    margin-left: 8px;
+  }
+}
+@media (max-width: 374px) {
+  .hero .controls span,
+  .hero .controls > div {
+    display: none;
+  }
+}

@@ -1,10 +1,9 @@
 export const maps = "https://maps.app.goo.gl/3DeP7gFxg9dNKkLC6";
 export const site = "https://thestrat.com";
-export const directions =
-  "https://www.google.com/maps/dir/?api=1&destination=36.1475119,-115.1565537";
 export const phone = "tel:+18009986937";
+export const hotelName = "The STRAT Hotel, Casino & Tower";
 export const photos = {
-  exterior: "The STRAT Hotel, Casino & Tower",
+  exterior: hotelName,
   stay: "Elevate King",
   casino: "Casino floor",
   tower: "Observation tower",
