@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://femzykentltd.github.io/The-STRAT-Hotel-Casino-Tower/sitemap.xml
